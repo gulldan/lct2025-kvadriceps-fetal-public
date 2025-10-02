@@ -1,0 +1,41 @@
+{
+  "fs": 4.0,
+  "contexts_min": [
+    5,
+    10,
+    15,
+    20,
+    30
+  ],
+  "onnx_files": {
+    "5": "patternnet_5m.onnx",
+    "10": "patternnet_10m.onnx",
+    "15": "patternnet_15m.onnx",
+    "20": "patternnet_20m.onnx",
+    "30": "patternnet_30m.onnx"
+  },
+  "dynamic_onnx": null,
+  "input_name": "input",
+  "output_name": "logits",
+  "patterns": [
+    "brady_baseline",
+    "tachy_baseline",
+    "baseline_shift",
+    "var_min",
+    "var_marked",
+    "accel_present",
+    "dec_prolonged",
+    "dec_repetitive",
+    "tachysystole",
+    "long_contraction",
+    "hypertonus"
+  ],
+  "horizons": [
+    5,
+    10,
+    20,
+    30,
+    45,
+    60
+  ]
+}

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+option go_package = ".;backv1";
+
+package fetal;
+
+message HandshakeRequest {
+  string device_id = 1;
+  string protocol = 2;  
+  float samp_per_sec = 3;
+  google.protobuf.Timestamp hs_timestamp = 4;
+}
+
+message HandshakeResponse {
+  bool ok = 1;
+  string message = 2;
+}
+
+message Sample {
+  double time_sec = 1;
+  double value    = 2;
+  enum Channel {
+    BPM = 0;
+    UTERUS = 1;
+  }
+  Channel channel = 3;
+}
+
+message Ack {}
+
+service FetalStream {
+  rpc Handshake(HandshakeRequest) returns (HandshakeResponse);
+  rpc SendSamples(stream Sample) returns (Ack);
+}

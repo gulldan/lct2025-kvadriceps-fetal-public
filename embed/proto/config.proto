@@ -1,0 +1,15 @@
+syntax = "proto3";
+package fetal;
+
+message AppConfig {
+  string serial_port = 1;
+  int32 baud_rate = 2;
+  bool enable_serial = 3;
+
+  bool enable_tcp = 4;
+  int32 tcp_port = 5;
+  string backend = 6;
+  bool use_tls = 7;
+  string collector = 8;
+  bool collector_use_tls = 9;
+}

@@ -1,0 +1,9 @@
+{
+  "serial_port": "/dev/ttyS0",
+  "baud_rate": 1200,
+  "enable_serial": true,
+  "enable_tcp": false,
+  "tcp_port": 9000,
+  "backend": "backend:3000",
+  "use_tls": false
+}

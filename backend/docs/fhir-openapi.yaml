@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: FHIR REST API
+  version: 1.0.0
+  description: >-
+    Production-ready subset of the HL7 FHIR standard supporting Patient,
+    Encounter and Observation resources. Authentication is enforced via JWT
+    bearer tokens.
+servers:
+  - url: http://localhost:8080/fhir
+paths:
+  /{resourceType}:
+    get:
+      summary: Search resources
+      description: >-
+        Executes a FHIR search returning a Bundle of resources. Supports the
+        `_page` and `_count` parameters for paging and resource-specific search
+        parameters (e.g. `name`, `identifier`, `subject`).
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+      responses:
+        '200':
+          description: Bundle containing search results
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+    post:
+      summary: Create resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+      requestBody:
+        required: true
+        content:
+          application/fhir+json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+  /{resourceType}/{id}:
+    get:
+      summary: Read resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceID'
+      responses:
+        '200':
+          description: Resource
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+    put:
+      summary: Update resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceID'
+      requestBody:
+        required: true
+        content:
+          application/fhir+json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+      responses:
+        '200':
+          description: Updated resource
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+    delete:
+      summary: Delete resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceID'
+      responses:
+        '204':
+          description: Deleted
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ResourceType:
+      name: resourceType
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [Patient, Encounter, Observation]
+    ResourceID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    Resource:
+      type: object
+      additionalProperties: true
+      required:
+        - resourceType
+    Bundle:
+      type: object
+      properties:
+        resourceType:
+          type: string
+          enum: [Bundle]
+        type:
+          type: string
+        total:
+          type: integer
+        entry:
+          type: array
+          items:
+            type: object
+            properties:
+              resource:
+                $ref: '#/components/schemas/Resource'

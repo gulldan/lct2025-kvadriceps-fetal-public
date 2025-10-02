@@ -1,0 +1,110 @@
+version: "3.9"
+
+name: lct2025-platform
+
+services:
+  embed-module2:
+    build:
+      context: ../embed
+      dockerfile: module2/Dockerfile
+    restart: unless-stopped
+    platform: ${LCT_PLATFORM:-linux/amd64}
+    container_name: lct_embed_module2
+    env_file:
+      - ./env/embed.env
+      - ./env/embed-module2.env
+    environment:
+      MODULE_ROLE: module2
+    volumes:
+      - type: bind
+        source: ../dev/virtual-tty
+        target: /dev/ttyS0
+      - type: bind
+        source: ../embed/data
+        target: /app/module2/data
+      - type: bind
+        source: ../embed/physionet.org
+        target: /app/module2/physionet.org
+      - type: bind
+        source: ../embed/start_csv.sh
+        target: /app/start.sh
+        read_only: true
+    command: ["sh", "/app/start.sh"]
+    tty: true
+    stdin_open: true
+
+  embed-module1:
+    build:
+      context: ../embed
+      dockerfile: module1/Dockerfile
+    platform: ${LCT_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    container_name: lct_embed_module1
+    env_file:
+      - ./env/embed.env
+      - ./env/embed-module1.env
+    depends_on:
+      - embed-module2
+      - backend
+    volumes:
+      - type: bind
+        source: ../dev/virtual-tty
+        target: /dev/ttyS0
+      - type: bind
+        source: ../embed/module1/config.json
+        target: /app/module1/config.json
+        read_only: true
+    tty: true
+    stdin_open: true
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    platform: ${LCT_PLATFORM:-linux/amd64}
+    container_name: lct_backend
+    env_file:
+      - ./env/backend.env
+    ports:
+      - "${BACKEND_HTTP_PORT:-8080}:8080"
+      - "${BACKEND_GRPC_PORT:-3000}:3000"
+    volumes:
+      - type: volume
+        source: backend_data
+        target: /data
+    depends_on:
+      - ml-service
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    platform: ${LCT_PLATFORM:-linux/amd64}
+    container_name: lct_frontend
+    env_file:
+      - ./env/frontend.env
+    ports:
+      - "${FRONTEND_PORT:-4173}:4173"
+    depends_on:
+      - backend
+
+  ml-service:
+    build:
+      context: ..
+      dockerfile: ml-service/module4/Dockerfile
+    restart: unless-stopped
+    platform: ${LCT_PLATFORM:-linux/amd64}
+    container_name: lct_ml
+    env_file:
+      - ./env/ml-service.env
+    volumes:
+      - type: volume
+        source: ml_output
+        target: /app/out_debug
+
+volumes:
+  backend_data:
+  ml_output:
+

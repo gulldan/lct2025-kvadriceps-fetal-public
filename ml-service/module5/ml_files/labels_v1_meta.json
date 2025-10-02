@@ -1,0 +1,42 @@
+{
+  "patterns": [
+    "brady_baseline",
+    "tachy_baseline",
+    "baseline_shift",
+    "var_min",
+    "var_marked",
+    "accel_present",
+    "dec_prolonged",
+    "dec_repetitive",
+    "tachysystole",
+    "long_contraction",
+    "hypertonus"
+  ],
+  "horizons_min": [
+    5,
+    10,
+    20,
+    30,
+    45,
+    60
+  ],
+  "t_ctx_min": 15,
+  "min_required_sec": {
+    "brady_baseline": 600,
+    "tachy_baseline": 600,
+    "baseline_shift": 600,
+    "var_min": 600,
+    "var_marked": 120,
+    "accel_present": 15,
+    "dec_prolonged": 120,
+    "dec_repetitive": 1200,
+    "tachysystole": 600,
+    "long_contraction": 120,
+    "hypertonus": 600
+  },
+  "paths": {
+    "root": "../../dataset",
+    "signals": "../../dataset/database/signals"
+  },
+  "notes": "relaxed: QC по контексту, step=2m; NaN = метка исключена из лосса."
+}

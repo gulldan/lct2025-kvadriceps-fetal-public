@@ -1,0 +1,38 @@
+version: "3.9"
+
+networks:
+  fetal_net:
+    driver: bridge
+
+services:
+  module2_emulator:
+    build:
+      context: .
+      dockerfile: module2/Dockerfile
+    restart: unless_stopped
+    platform: linux/amd64
+    container_name: module2
+    networks:
+      - fetal_net
+    volumes:
+      - ./dev/virtual-tty:/dev/ttyS0
+      - ./data:/app/module2/data
+      - ./physionet.org:/app/module2/physionet.org
+      - ./start_csv.sh:/app/start.sh
+    command: ["sh", "/app/start.sh"]
+    tty: true
+    stdin_open: true
+  module1_client:
+    build:
+      context: .
+      dockerfile: module1/Dockerfile
+    restart: unless_stopped
+    platform: linux/amd64
+    container_name: module1
+    network_mode: host
+    depends_on:
+      - module2_emulator
+    volumes:
+      - ./dev/virtual-tty:/dev/ttyS0
+    tty: true
+    stdin_open: true

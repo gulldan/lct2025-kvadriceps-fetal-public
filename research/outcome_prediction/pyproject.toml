@@ -1,0 +1,17 @@
+[project]
+name = "lct25"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "nbformat>=5.10.4",
+    "pandas>=2.3.2",
+    "plotly>=6.3.0",
+    "polars>=1.33.1",
+    "numpy>=1.26",
+    "tqdm>=4.67.1",
+    "wfdb>=4.3.0",
+    "catboost>=1.2.7",
+    "onnxruntime>=1.18.0",
+]

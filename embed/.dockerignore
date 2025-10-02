@@ -1,0 +1,24 @@
+# VCS
+.git
+.gitignore
+
+# Editor configs
+.vscode
+
+# Local build outputs
+build/
+cmake-build*
+
+# Runtime artefacts and logs
+*.log
+*.tmp
+
+# Heavy datasets mounted at runtime
+data/
+physionet.org/
+dev/virtual-tty
+
+# Misc
+*.swp
+*.bak
+__pycache__/

@@ -1,0 +1,582 @@
+{
+  "appName": "FetalCare Monitor",
+  "app": {
+    "loadingData": "Loading patient data…",
+    "loadingDataHint": "Establishing a connection to the monitoring service.",
+    "bootstrapError": "Unable to load patient data"
+  },
+  "modes": {
+    "clinical": "Clinical Mode",
+    "patient": "Patient Mode"
+  },
+  "header": {
+    "display": "Display",
+    "dayMode": "Day",
+    "nightMode": "Night",
+    "displayInfo": {
+      "title": "Display Mode Standards",
+      "dayMode": "Day Mode: Standard illumination for normal operating conditions",
+      "nightMode": "Night Mode: Reduced brightness to maintain dark adaptation",
+      "compliance": "Compliant with ANSI/AAMI HE75 and MIL-STD-1472G standards for medical displays"
+    },
+    "language": "Language",
+    "settings": "Settings",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "notifications": "View notifications",
+    "notificationsTitle": "Notifications",
+    "notificationsSummary_one": "{{count}} alert",
+    "notificationsSummary_other": "{{count}} alerts",
+    "notificationsSummary_zero": "No alerts",
+    "notificationsEmpty": "You're all caught up. No notifications right now.",
+    "notificationsClose": "Close notifications",
+    "notificationSeverity": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Information"
+    }
+  },
+  "notifications": {
+    "lossContact": {
+      "title": "FHR sensor contact lost",
+      "description": "Check abdominal transducer placement and gel coverage."
+    },
+    "sqiDrop": {
+      "title": "Signal quality deteriorated",
+      "description": "SQI below acceptable level for over 30 seconds."
+    },
+    "paperLow": {
+      "title": "Paper supply low",
+      "description": "Replace trace paper soon to avoid missing data."
+    },
+    "timestamp": {
+      "justNow": "Just now",
+      "minutesAgo_one": "{{count}} minute ago",
+      "minutesAgo_other": "{{count}} minutes ago"
+    }
+  },
+  "modeSwitch": {
+    "clinical": "Clinical",
+    "patient": "Patient"
+  },
+  "navigation": {
+    "dashboard": {
+      "label": "Monitoring",
+      "description": "Live cardiotocography overview"
+    },
+    "patientCard": {
+      "label": "Patient card",
+      "description": "Obstetric history and encounter notes"
+    },
+    "patientScreen": {
+      "label": "Patient screen",
+      "description": "Education-friendly bedside view"
+    },
+    "archives": {
+      "label": "Archives",
+      "description": "Load historical traces from MIS"
+    },
+    "settings": {
+      "label": "Settings",
+      "description": "Display and interaction preferences"
+    },
+    "help": {
+      "label": "Help",
+      "description": "Legend and application information"
+    },
+    "menu": "Main menu",
+    "close": "Close navigation",
+    "identifier": "Patient ID: {{id}}",
+    "gaWeeks": "{{count}} weeks gestation",
+    "location": "Bed {{bed}}"
+  },
+  "settings": {
+    "title": "Display settings",
+    "subtitle": "Adjust the monitoring interface without restarting the session.",
+    "speed": {
+      "title": "Paper speed",
+      "description": "Choose the chart sweep speed to match your clinical workflow."
+    },
+    "layers": {
+      "title": "Layer visibility",
+      "description": "Toggle analytical overlays for the fetal strip.",
+      "baseline": "Baseline trace",
+      "baselineHint": "Shows the current baseline reference for the fetal heart rate.",
+      "accelerations": "Acceleration windows",
+      "accelerationsHint": "Highlights detected accelerations on the FHR trace.",
+      "decelerations": "Deceleration windows",
+      "decelerationsHint": "Highlights detected decelerations and their duration.",
+      "sqi": "Signal quality indicators",
+      "sqiHint": "Displays SQI markers and values when the signal drops.",
+      "events": "Events & marks",
+      "eventsHint": "Show clinician marks and system events on the strip."
+    },
+    "interaction": {
+      "title": "Interaction profile",
+      "description": "Switch between touch-friendly and mouse-focused layouts."
+    },
+    "density": {
+      "title": "Control density",
+      "description": "Choose larger targets for touch use or a compact layout for mouse control.",
+      "modes": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      }
+    },
+    "touch": {
+      "title": "Touch sensitivity",
+      "description": "Adapt touch thresholds for gloves or moisture.",
+      "modes": {
+        "standard": "Standard",
+        "glove": "Gloves / wet hands"
+      },
+      "gloveHint": "Increases touch target size and activation threshold for better reliability."
+    },
+    "leftHand": {
+      "title": "Left-hand layout",
+      "description": "Mirror the clinical dashboard for left-handed clinicians.",
+      "enabled": "Left-hand mode",
+      "disabled": "Right-hand mode"
+    },
+    "font": {
+      "title": "Font scale",
+      "description": "Enlarge interface typography for distance viewing.",
+      "preview": "Preview text resizes in real time across the application."
+    },
+    "locale": {
+      "title": "Language & appearance",
+      "description": "Adjust localisation without restarting the console.",
+      "language": "Interface language",
+      "languageHint": "Switch between Russian and English instantly.",
+      "theme": "Theme",
+      "themeHint": "Toggle light or dark presentation for your environment."
+    }
+  },
+  "fhrMonitor": {
+    "title": "Fetal Heart Rate & Uterine Contractions",
+    "baseline": "Baseline",
+    "variability": "Variability",
+    "accelerations": "Accelerations",
+    "decelerations": "Decelerations",
+    "present": "Present",
+    "absent": "Absent",
+    "paperSpeed": "Paper Speed",
+    "time": "Time (minutes)",
+    "markEvent": "Mark Event",
+    "exportPDF": "Export PDF",
+    "replay": "Replay",
+    "contraction": "Contraction",
+    "figoStandard": "FIGO standard",
+    "acogCategory": "ACOG Category",
+    "normalDesc": "Normal: Baseline 110-160 bpm, moderate variability, ± accelerations, no decelerations",
+    "indeterminateDesc": "Indeterminate: Marked variability, absence of accelerations, or variable decelerations",
+    "abnormalDesc": "Abnormal: Absent variability with recurrent decelerations, bradycardia, or sinusoidal pattern",
+    "sqi": "SQI",
+    "mhrGuard": "MHR Guard",
+    "ok": "OK",
+    "variabilityValues": {
+      "minimal": "minimal",
+      "moderate": "moderate",
+      "marked": "marked",
+      "absent": "absent"
+    },
+    "variabilityShort": {
+      "minimal": "Min",
+      "moderate": "Mod",
+      "marked": "Mk",
+      "absent": "Abs"
+    },
+    "pdfExportStarted": "PDF export started"
+  },
+  "controls": {
+    "title": "Controls",
+    "paperSpeed": "Paper Speed (cm/min)",
+    "fdaDevice": "FDA Class II Device",
+    "start": "Start",
+    "pause": "Pause",
+    "mark": "Mark",
+    "print": "Print",
+    "speedNote": "Standard speeds per FIGO guidelines",
+    "eventMarked": "Event marked",
+    "printingTrace": "Printing trace...",
+    "monitoringPaused": "Monitoring paused"
+  },
+  "status": {
+    "title": "Status (FIGO)",
+    "criteria": "Criteria",
+    "normal": "Normal",
+    "suspicious": "Suspicious",
+    "pathological": "Pathological",
+    "classification": {
+      "title": "Classification Criteria",
+      "figo": "FIGO",
+      "nice": "NICE",
+      "acog": "ACOG",
+      "category": "Category"
+    },
+    "figoNote": "FIGO Classification: International Federation of Gynecology and Obstetrics standard",
+    "niceActions": "NICE Recommended Actions",
+    "summary": {
+      "baseline": "Baseline",
+      "variability": "Variability",
+      "accelerations": "Accelerations",
+      "decelerations": "Decelerations"
+    }
+  },
+  "actions": {
+    "title": "Recommended Actions",
+    "suspiciousPattern": "Suspicious Pattern",
+    "pathologicalPattern": "Pathological Pattern",
+    "source": "Source",
+    "reference": "Reference",
+    "nextSteps": "Next steps",
+    "actionsCompleted": "{{completed}} of {{total}} actions completed"
+  },
+  "alarms": {
+    "title": "Alarms",
+    "mute": "Mute",
+    "enable": "Enable",
+    "log": "Log",
+    "muted": "Alarms are currently muted",
+    "silenced": "Silenced",
+    "noActive": "No active alarms",
+    "emptyHistory": "Alarm history is empty",
+    "acknowledgedAt": "Acknowledged at {{time}}",
+    "pending": "Pending acknowledgement",
+    "acknowledge": "Acknowledge",
+    "demoControls": "Demo Controls",
+    "info": {
+      "title": "Alarm Information (IEC 60601-1-8)",
+      "highPriority": "High Priority: Requires immediate response",
+      "mediumPriority": "Medium Priority: Requires prompt response",
+      "lowPriority": "Low Priority: Awareness required",
+      "volume": "Alarm Volume"
+    },
+    "messages": {
+      "bradycardia": "Fetal bradycardia detected",
+      "reducedVariability": "Reduced variability",
+      "signalQuality": "Signal quality warning",
+      "variableDeceleration": "Variable deceleration detected",
+      "maternalHR": "Maternal heart rate detected"
+    },
+    "descriptions": {
+      "bradycardia": "Heart rate below 110 bpm for more than 90 seconds",
+      "reducedVariability": "Variability below 5 bpm for over 40 minutes",
+      "signalQuality": "Signal intermittently lost, check sensor placement",
+      "variableDeceleration": "Possible cord compression pattern observed",
+      "maternalHR": "Fetal and maternal heart rates may be overlapping"
+    },
+    "aria": {
+      "enableAlarms": "Enable audible alarms",
+      "muteAlarms": "Mute audible alarms",
+      "alarmInfo": "Show alarm information",
+      "alarmLog": "Toggle alarm history",
+      "acknowledgeAlarm": "Acknowledge alarm",
+      "setNormal": "Set status to normal",
+      "setSuspicious": "Set status to suspicious",
+      "setPathological": "Set status to pathological"
+    },
+    "showCurrentAlarms": "Show current alarms",
+    "showAlarmHistory": "Show alarm history"
+  },
+  "patientInfo": {
+    "title": "Patient Information",
+    "id": "ID",
+    "age": "Age",
+    "gestationalAge": "Gestational Age",
+    "riskFactors": "Risk Factors",
+    "none": "None",
+    "attending": "Attending"
+  },
+  "patientView": {
+    "title": "Baby Monitoring",
+    "subtitle": "We're keeping a close watch on your little one",
+    "heartRate": "Heart Rate (bpm)",
+    "heartbeatSound": "Heartbeat Sound",
+    "disclaimer": "This display is for informational purposes only.\nPlease call your healthcare provider if you have any concerns.",
+    "callAssistance": "Call for assistance",
+    "babyActive": "Baby is active",
+    "babyResting": "Baby is resting",
+    "callRequested": "Request sent...",
+    "disableSound": "Disable heartbeat sound",
+    "enableSound": "Enable heartbeat sound",
+    "volumeControl": "Volume control",
+    "soundUnavailable": "Heartbeat audio is not supported in this browser",
+    "soundError": "Heartbeat audio could not start. Please check your browser settings.",
+    "callAria": "Call for assistance",
+    "nameRandomizer": {
+      "open": "Open baby name randomizer",
+      "cta": "Tap the baby to spin a lovely name idea.",
+      "title": "Baby name inspiration",
+      "subtitle": "Three reels of sweet Russian names for your little star",
+      "spin": "Spin again",
+      "spinning": "Spinning...",
+      "jackpot": "Three of a kind! Looks like destiny.",
+      "special": "{{name}} is a legendary choice!",
+      "hint": "Keep spinning until a name makes your heart sparkle.",
+      "close": "Close"
+    }
+  },
+  "statusReasons": {
+    "normal": "Baseline within normal range, good variability, presence of accelerations, no decelerations.",
+    "suspicious": "Reduced variability, absence of accelerations, or presence of variable decelerations.",
+    "pathological": "Baseline <100 or >170 bpm, minimal/absent variability with recurrent decelerations."
+  },
+  "actionsList": {
+    "normal": [
+      "Continue routine monitoring",
+      "Document findings in patient chart"
+    ],
+    "suspicious": [
+      "Change maternal position (left lateral)",
+      "Ensure adequate hydration",
+      "Reduce/stop oxytocin if in use",
+      "Consider vaginal examination",
+      "Inform senior staff if non-reassuring"
+    ],
+    "pathological": [
+      "Change maternal position immediately",
+      "Stop oxytocin if in use",
+      "Administer oxygen (10-12 L/min)",
+      "Increase IV fluids",
+      "Notify senior obstetric staff urgently",
+      "Prepare for possible emergency delivery"
+    ]
+  },
+  "figoClassifications": {
+    "normal": "Normal FHR pattern",
+    "suspicious": "Suspicious FHR pattern",
+    "pathological": "Pathological FHR pattern"
+  },
+  "niceGuidelines": {
+    "normal": "Continue routine care",
+    "suspicious": "Implement conservative measures",
+    "pathological": "Urgent intervention required"
+  },
+  "patientCard": {
+    "unknown": "Unknown patient",
+    "summary": "Clinical profile and live encounter context",
+    "sync": "Sync with MIS",
+    "demographics": "Demographics",
+    "demographicsHint": "Key maternal data to support risk assessment.",
+    "age": "{{count}} years",
+    "ageUnknown": "Age unavailable",
+    "ageLabel": "Age",
+    "gestation": "{{count}} weeks",
+    "gestationUnknown": "Gestational age unavailable",
+    "gestationLabel": "Gestational age",
+    "gravida": "Gravida {{count}}",
+    "gravidaUnknown": "Gravida unknown",
+    "gravidaLabel": "Gravida",
+    "para": "Para {{count}}",
+    "paraUnknown": "Para unknown",
+    "paraLabel": "Para",
+    "encounter": "Current encounter",
+    "encounterHint": "Bed location, responsible clinician and timing.",
+    "locationLabel": "Location",
+    "locationUnknown": "Bed not assigned",
+    "attendingLabel": "Attending clinician",
+    "attendingUnknown": "Clinician not assigned",
+    "startedLabel": "Monitoring started",
+    "startedUnknown": "Start time unavailable",
+    "startedFormat": "{{date}} at {{time}}",
+    "device": "Monitoring device",
+    "deviceHint": "Hardware currently linked to this session.",
+    "deviceMake": "Manufacturer",
+    "deviceModel": "Model",
+    "deviceFirmware": "Firmware",
+    "deviceUnknown": "Not reported"
+  },
+  "archives": {
+    "title": "Archive browser",
+    "subtitle": "Retrieve previous CTG sessions directly from hospital MIS.",
+    "searchTitle": "Find patient data",
+    "searchHint": "Provide at least one identifier to locate archived traces.",
+    "patientId": "Patient ID",
+    "externalId": "External MIS ID",
+    "rangeTitle": "Limit by date",
+    "rangeHint": "Optional: restrict the search to a specific window.",
+    "from": "From",
+    "to": "To",
+    "note": "MIS credentials are required to access external archives.",
+    "load": "Load data",
+    "loading": "Loading…",
+    "resultsTitle": "Search results",
+    "resultsHint": "Provide criteria and run a search to view past admissions.",
+    "resultsLoading": "Loading archive records…",
+    "resultsEmpty": "No archive records match the provided filters.",
+    "resultsCount": "{{count}} record found",
+    "resultsCount_plural": "{{count}} records found",
+    "recordStarted": "Started",
+    "recordLocation": "Location",
+    "recordDoctor": "Clinician",
+    "error": "Failed to load archive records. Please try again."
+  },
+  "help": {
+    "title": "Interface guide",
+    "subtitle": "Quick explanations for the legend and essential actions.",
+    "legend": {
+      "title": "Monitoring legend",
+      "subtitle": "Tap a tile to reveal the hint.",
+      "items": {
+        "signalLoss": {
+          "title": "Signal dropout",
+          "description": "When the fetal transducer loses contact, the trace pauses until a reliable FHR returns. Reposition the sensor or add gel to restore contact."
+        },
+        "movement": {
+          "title": "Movement markers",
+          "description": "Light blue blocks over the baseline indicate fetal movement recorded by the mother or detected by the belt accelerometer."
+        },
+        "noise": {
+          "title": "LN/HN quality",
+          "description": "Low-noise (LN) and high-noise (HN) tags highlight segments with poor signal-to-noise so you can validate readings before charting."
+        },
+        "contractions": {
+          "title": "Contraction peaks",
+          "description": "Orange peaks outline detected uterine contractions; the shaded base keeps timing aligned with the paper grid."
+        },
+        "tachysystole": {
+          "title": "Tachysystole",
+          "description": "A red badge appears when more than five contractions occur within ten minutes based on rolling calculations."
+        },
+        "events": {
+          "title": "Event ribbon",
+          "description": "The ribbon lists clinician annotations, alarms, and system prompts in the order they occurred."
+        }
+      }
+    },
+    "quickActions": {
+      "title": "Quick actions",
+      "subtitle": "How to perform frequent tasks from the monitoring view.",
+      "items": {
+        "print": {
+          "title": "How to print",
+          "steps": [
+            "Open the action drawer and choose \"Print strip\".",
+            "Confirm the time range or drag the handles on the timeline.",
+            "Press \"Start print\" and collect the paper output."
+          ]
+        },
+        "acknowledge": {
+          "title": "How to acknowledge an alert",
+          "steps": [
+            "Tap the highlighted alarm tile in the ribbon or the notification bell.",
+            "Review the alert details and select the matching resolution reason.",
+            "Press \"Acknowledge\" to clear it for the care team."
+          ]
+        },
+        "mark": {
+          "title": "How to drop a mark",
+          "steps": [
+            "Press and hold anywhere on the strip to open the marker dialog.",
+            "Pick the marker type or add a custom label for the event.",
+            "Hit \"Confirm\" — the mark appears on the trace and in the ribbon."
+          ]
+        }
+      }
+    },
+    "system": {
+      "title": "About the system",
+      "subtitle": "Build versions and the standards the console follows.",
+      "build": {
+        "title": "Build versions",
+        "ui": "UI {{version}}",
+        "analytics": "Analytics model v1.8.0",
+        "profile": "Value profile 2025.02",
+        "build": "Build {{commit}}"
+      },
+      "standards": {
+        "title": "Adopted standards",
+        "groups": {
+          "clinical": {
+            "title": "Clinical guidelines",
+            "items": {
+              "figo": "FIGO Intrapartum Fetal Monitoring (2015)",
+              "nice": "NICE CG190 Intrapartum care",
+              "acog": "ACOG Practice Bulletin No.106 (No.116)"
+            }
+          },
+          "regulatory": {
+            "title": "Regulatory standards",
+            "items": {
+              "iec60601": "IEC 60601-1-8: Medical alarms",
+              "iec62366": "IEC 62366-1: Usability engineering",
+              "iec62304": "IEC 62304: Medical device software lifecycle",
+              "iso14971": "ISO 14971: Risk management"
+            }
+          },
+          "interoperability": {
+            "title": "Interoperability",
+            "items": {
+              "hl7": "HL7 FHIR R4 core profiles",
+              "ihe": "IHE FHIR μCore profile"
+            }
+          }
+        }
+      }
+    }
+  },
+  "clinician": {
+    "caseHeader": {
+      "patientId": "ID {{id}}",
+      "age": "Age {{age}}",
+      "modeSingle": "Single fetus",
+      "modeTwin": "Twin mode",
+      "started": "Started {{time}}",
+      "gestationalAge": "Gestational age",
+      "gestationalWeeks": "{{weeks}} weeks",
+      "gravidaPara": "G{{gravida}}P{{para}}",
+      "encounter": "Encounter",
+      "location": "Location",
+      "clinician": "Clinician",
+      "device": "Device",
+      "association": "Assoc {{id}}",
+      "unknownPatient": "Unknown patient"
+    },
+    "overlays": {
+      "acceleration": "Acceleration",
+      "accelerationShort": "A",
+      "deceleration": "Deceleration",
+      "decelerationShort": "D",
+      "contraction": "Contraction",
+      "contractionShort": "C",
+      "tachysystole": "Tachysystole",
+      "tachysystoleShort": "TS"
+    },
+    "labels": {
+      "fhr": "FHR (bpm)",
+      "uc": "UC (mmHg)"
+    },
+    "tachysystoleBadge": {
+      "title": "Tachysystole",
+      "rate": "{{rate}}/10 min"
+    },
+    "eventLane": {
+      "alarm": "Alarm",
+      "deceleration": "Deceleration",
+      "contraction": "Contraction",
+      "acceleration": "Acceleration",
+      "mark": "Manual mark"
+    },
+    "statusBar": {
+      "acog": "ACOG",
+      "paused": "Monitoring paused",
+      "baseline": "Baseline",
+      "variability": "Variability",
+      "hrNow": "HR now",
+      "sqi": "SQI",
+      "paperSpeed": "Paper speed",
+      "device": "Device"
+    },
+    "jumpBar": {
+      "title": "Jump to latest",
+      "alarm": "Alarm",
+      "deceleration": "Deceleration",
+      "contraction": "Contraction",
+      "cycle": "Cycle jump targets",
+      "none": "None",
+      "hotkeys": "Hotkeys: M · A · P · J · ← · →"
+    },
+    "markEventLabel": "Mark at {{time}}"
+  }
+}

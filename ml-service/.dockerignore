@@ -1,0 +1,23 @@
+# VCS and tooling
+.git
+.gitignore
+.vscode
+
+# Build outputs
+build/
+cmake-build*
+*.log
+
+# Datasets and research artifacts (mount as volumes when needed)
+ml_dataset/
+../ml_dataset/
+research/
+
+# Other modules not needed for module5 image
+module4/
+
+# Misc cache files
+__pycache__/
+*.pyc
+*.tmp
+*.bak
