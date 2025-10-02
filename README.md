@@ -133,7 +133,7 @@ CLI подтягивает Eigen, Threads и matio, выводит клинич�
 - `docs/user-guide.md` — сценарий работы медперсонала и чек-листы демо.
 - `docs/algo.md` + `research/` — описание алгоритмов CatBoost, PatternNet, ноутбуки с обучением и экспортом в ONNX.
 - `devops/README.md` — переменные окружения и параметры Compose.
-- Презентация: <https://docs.google.com/presentation/d/1UX_aO5A0GCHyX0V8cKqAtFY2ZBD3XO06m64TZW_GOeE/edit?usp=sharing>.
+- Презентация: <https://disk.yandex.ru/d/Ji9GDGFhGr_Wrw>.
 
 Видео и дополнительные материалы находятся в переносе на постоянное хранилище — ссылка появится после миграции.
 
