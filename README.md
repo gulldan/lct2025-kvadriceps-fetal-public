@@ -1,149 +1,114 @@
-# lct2025-kvadriceps-fetal
+**English** · [Русский](README.ru.md)
 
-Комплексное решение для мониторинга состояния плода — от подключения медицинского оборудования до интерфейса врача и модулей машинного анализа. README предназначен для жюри и коллег по команде: здесь собраны краткая архитектура, сильные стороны подсистем и инструкции по демонстрации.
+# FetalCare · CTG monitoring prototype
 
-## Кому и чем помогает платформа
+Our team built this prototype for LCT 2025 to show how a cardiotocography (CTG) signal travels from a simulated monitor to a browser dashboard. The system handles two time series, fetal heart rate and uterine activity. It combines a C++ gateway, a Go service, a React interface and a separate signal analysis module.
 
-- **Врачам** — предоставляет рабочее место с живой лентой КТГ, тревогами, карточкой пациентки и архивом наблюдений для обоснованного решения прямо в родзале.
-- **Больнице** — связывает реальное оборудование и цифровой контур: шлюз считывает поток с датчиков, backend фиксирует историю и обеспечивает доступ через API.
-- **Исследователям** — даёт структурированные данные Parquet/SQLite, ноутбуки с моделями CatBoost/PatternNet и сервисы для акушерской аналитики.
+**Engineering demonstration only.** Use synthetic data in an isolated environment. Keep patient records and clinical devices out of the demo. The charts, alerts and analysis output must not guide clinical decisions.
 
-## Карта подсистем и статусы
+[Presentation in Russian](https://disk.yandex.ru/d/Ji9GDGFhGr_Wrw) · [Dashboard source](frontend/src/features/monitoring/components/ClinicalDashboard.tsx) · [Architecture](docs/tech-doc.md)
 
-| Подсистема | Назначение | Что готово | Следующие шаги | Интеграции и артефакты |
-| --- | --- | --- | --- | --- |
-| **Module 2 — эмулятор прибора** | Воспроизводит КТГ и схватки, подаёт в виртуальный/реальный COM-порт | Поддержка CSV и PhysioNet WFDB, интерполяция, управление скоростью и повторами; готовые скрипты `start_csv.sh`/`start_wfdb.sh` | Добавить GUI и подбор сценариев по профилю пациентки | `embed/module2/src`, `embed/start_*.sh`, общий том `data/` для демо |
-| **Module 1 — шлюз оборудования** | Принимает поток с прибора, нормализует и передаёт в backend | Автоопределение частоты, ретраи gRPC, буферизация и очередь команд | TLS для прод-профиля, экспорт телеметрии в Prometheus | `embed/module1/src`, логирование в `embed/module1/logs` |
-| **Backend** | Централизует данные, API, хранение и агрегацию | REST/gRPC, запись Parquet и SQLite, агрегации для UI и ML, буфер последних точек | Подключение реестров пациенток и авторизации | `backend/main.go`, `backend/internal/*`, общие тома `parquet/`, `fetalcare.db` |
-| **Frontend (SPA)** | Рабочее место врача и административный UI | Режимы «Врач/Пациент», тревоги, временная шкала, горячие клавиши, bootstrap одним запросом | Встроить отчёты ML и телеметрию оборудования | `frontend/src/app`, `frontend/src/features/monitoring`, конфиг `BFF_API_BASE_URL` |
-| **Module 4 — ML-сервис** | Анализ сохранённых КТГ, формирование отчётов и отладочных файлов | CLI `ctg_runner`, Python-пайплайн `example.py`, Docker-образ с выводом NICE/ACOG | Онлайн-интеграция с backend для автоприкрепления отчётов | `ml-service/module4/ctg`, общий том `ml_output/`, ноутбук `example.py` |
-| **DevOps** | Единая точка запуска и окружения | `docker compose up --build`, поддержка amd64/arm64, общие сети и тома для данных | CI/CD pipeline, terraform-скрипты для облака | `devops/docker-compose.yml`, `.env` файлы, `start.sh` |
-| **Документация и исследования** | Описания архитектуры, сценариев и алгоритмов | Tech-doc, user-guide, algo overview, ноутбуки PatternNet/CatBoost | Финализация FAQ и публикации клинических кейсов | `docs/`, `research/`, презентация, видео (в процессе переноса) |
+## Preview two synthetic signals
 
-> Все утверждения проверены по исходникам и артефактам: ключевые ссылки приведены в конце документа.
-
-## Что нового в ML-компоненте (Module 4)
-
-- **Клинические метрики «под ключ».** Пайплайн выделяет бейзлайн, вариабельность, акцелерации и полный спектр децелераций, вычисляет тахисистолию и MVU в соответствии с рекомендациями NICE/ACOG/NICHD.
-- **Два уровня отчёта.** C++ CLI выдаёт консолидированный лог с цветами категорий, а Python-скрипт строит презентационные графики, JSON отчёты и может обработать целую папку SPAM17 за один прогон.
-- **Готовность к интеграции.** Docker-контейнер настроен на общий том `ml_output`, куда попадают отладочные `.txt` с сегментами схваток и децелераций. Backend может использовать эти файлы для автоматического прикрепления отчётов к случаям наблюдения.
-
-## Как компоненты взаимодействуют
-
-1. **Сигналы и транспорт.** Module 2 публикует пары «ЧСС/схватки» (CSV/WFDB) в виртуальный или физический COM-порт, откуда Module 1 считывает поток, определяет частоту, восстанавливает временные метки и передаёт данные в backend по gRPC-стриму.
-2. **Поток в backend.** Backend принимает сообщение шлюза, параллельно пишет последние ~1000 точек в оперативный буфер, обновляет Parquet-файлы и SQLite-метаданные, а также кэширует агрегаты для BFF фронтенда.
-3. **Интерфейс врача.** Frontend делает bootstrap-запрос к BFF: получает профиль пациентки, текущие графики, тревоги и события. UI отображает их на Dashboard, в архиве и в настройках, а также умеет запрашивать переигровку ленты из backend.
-4. **ML-контур.** Сохранённые backend записи складываются в общий том `parquet/`. Module 4 монтирует тот же том (через Compose) и по запросу запускает `ctg_runner` или Python-пайплайн, генерируя отчёт NICE/ACOG и отладочные `.txt`/PNG в `ml_output/`.
-5. **Возврат результатов.** Отчёты ML доступны через общий том и API backend: их можно вложить в карточку пациентки (frontend) либо показать жюри в терминале контейнера. В дальнейшем планируется автоматическая доставка уведомлений в UI и MIS.
-
-## Как данные проходят по системе
-
-1. **Module 2** воспроизводит сигналы КТГ (CSV или PhysioNet WFDB) и отправляет их в виртуальный или физический COM-порт.
-2. **Module 1** автоматически оценивает частоту потока, удерживает gRPC-соединение и передаёт каждую точку с меткой времени на backend.
-3. **Backend** принимает поток, кладёт свежие точки в оперативный буфер и Parquet-файлы, хранит метаданные в SQLite и отдаёт агрегированные структуры через REST/BFF.
-4. **Frontend** при старте делает единый bootstrap-запрос и визуализирует ленту КТГ, тревоги и профиль пациентки на панели врача.
-5. **Module 4** по запросу анализирует сохранённую запись и формирует клинический отчёт с детализацией, который можно показать в логах или вложить в карту пациентки.
-
-## Сценарий демонстрации для жюри
-
-1. **Подготовить виртуальный порт.** Выполнить `./embed/prepare_com.sh`, чтобы связать пару `dev/virtual-tty` и обойтись без реального прибора.
-2. **Запустить стенд.** Перейти в `devops/` и выполнить `docker compose up --build`. Поднимутся эмулятор, шлюз, backend, frontend и ML-сервис; UI доступен на `http://localhost:4173`.*
-3. **Показать интерфейс врача.** На вкладке Dashboard — живая лента, тревоги, шкала событий; в Archives — исторические записи; в Settings — параметры оборудования и доступа.
-4. **Подчеркнуть аналитику.** Скопировать запись в общий том и выполнить `docker exec -it lct_ml ./ctg_runner /data/sample.mat 39 --debug`. В терминале появится расшифровка, а в `ml_output` — debug-файлы с сегментами.
-5. **Ответы на вопросы.** При необходимости показать REST-эндпоинты через Swagger/`curl`, открыть ноутбук с обучением моделей или вывести Python-графики из `example.py`.
-
-## Быстрый запуск (Docker Compose)
+With Git and Bun installed, run the [signal generator](frontend/src/features/monitoring/data/mockDataset.ts) directly. This preview needs no patient files, serial port, database or running services.
 
 ```bash
-cd embed
-./prepare_com.sh          # создаёт виртуальный COM-порт
-cd ../devops
-docker compose up --build
+git clone https://github.com/gulldan/lct2025-kvadriceps-fetal-public.git
+cd lct2025-kvadriceps-fetal-public
+bun -e '
+import { mockMonitoringDataset } from "./frontend/src/features/monitoring/data/mockDataset.ts"
+for (const [channel, values] of Object.entries(mockMonitoringDataset)) {
+  const peaks = Array.from({ length: 60 }, (_, i) =>
+    Math.max(...values.slice(i * 240, (i + 1) * 240)))
+  const low = Math.min(...peaks)
+  const span = Math.max(1, Math.max(...peaks) - low)
+  const plot = peaks.map(v => "▁▂▃▄▅▆▇█"[Math.round(7 * (v - low) / span)])
+  console.log(channel, values.length, plot.join(""))
+}
+'
 ```
 
-По умолчанию сервисы доступны по адресам:
+Expect two lines, `fetalHeartRate` and `uterineContraction`, each with **14,400 samples** (60 minutes at 4 Hz). Each character shows one minute’s maximum. The rows use separate scales. Random noise changes the exact values on every run. This preview exercises the generator only.
 
-- Веб-интерфейс — `http://localhost:4173`.
-- REST API backend — `http://localhost:8080/api`.
-- gRPC поток — `localhost:3000`.
+## Follow one sample through the prototype
 
-## Запуск отдельных компонентов
+| Stage | What to inspect |
+| --- | --- |
+| Replay | The [C++ emulator](embed/module2/src/emulator.cpp) reads paired CSV files or a WFDB recording and writes to a serial port. |
+| Transport | The [gateway](embed/module1/src/main.cpp) parses incoming samples and streams them to the backend over gRPC. |
+| Storage | The [Go service](backend/main.go) provides HTTP endpoints and stores metadata in SQLite. [Parquet code](backend/internal/pkg/parquet/parquet.go) handles signal history. |
+| Display | The [API client](frontend/src/shared/api/bff.ts) connects the application to the backend. The dashboard displays both channels and an event timeline. |
+| Analysis | The [C++ runner](ml-service/module4/ctg/src/runner.cpp) processes saved recordings. The [Python example](ml-service/module4/example.py) shows how to inspect output. |
 
-### Backend
+<details>
+<summary>Replay synthetic data with Docker Compose</summary>
+
+Use a clean clone on an isolated Linux host with Docker Compose, Bun and `socat`. Review the [deployment settings](devops/README.md) and [port mappings](devops/docker-compose.yml) first. Published ports can be reachable from other machines. Keep the demo off public networks.
+
+The [CSV replay script](embed/start_csv.sh) expects two directories absent from a fresh clone. From the repository root, create a synthetic pair. The command refuses to overwrite existing files. The two channels come from the same generator as the preview, sampled again.
+
+```bash
+bun -e '
+import { mkdirSync, writeFileSync } from "node:fs"
+import { mockMonitoringDataset as d } from "./frontend/src/features/monitoring/data/mockDataset.ts"
+for (const [name, values] of Object.entries({ bpm: d.fetalHeartRate, uterus: d.uterineContraction })) {
+  const dir = "embed/data/regular/1/" + name
+  mkdirSync(dir, { recursive: true })
+  const rows = Array.from(values, (v, i) => [i / 4, v].join(","))
+  writeFileSync(dir + "/synthetic.csv", rows.join("\n") + "\n", { flag: "wx" })
+}
+'
+```
+
+Run the following from the **repository root**. The [port helper](embed/prepare_com.sh) replaces the local `dev/virtual-tty` link and starts a background `socat` process. Use a fresh directory without an existing port at that path.
+
+```bash
+sh embed/prepare_com.sh
+docker compose -f devops/docker-compose.yml up --build
+```
+
+Check the dashboard at `http://localhost:4173`, the HTTP API under `http://localhost:8080/api` and gRPC at `localhost:3000`. If the charts stay empty, check both CSV directories and the virtual port before inspecting the emulator and gateway logs. The terminal preview does not test this integration.
+
+Stop the services with `docker compose -f devops/docker-compose.yml down`. The host-side `socat` process runs separately. Stop only the process created for this demo.
+
+</details>
+
+<details>
+<summary>Run individual components for development</summary>
+
+Start each block in a separate shell at the repository root, with Compose stopped.
+
+**Backend.** The [Go module](backend/go.mod) specifies Go 1.25.1. [Configuration](backend/internal/config/config.go) requires a JWT secret. This command uses OpenSSL to generate a temporary local value.
 
 ```bash
 cd backend
-make install-tools   # единоразовая установка protoc и плагинов
-make generate        # генерация gRPC-кода
-go run ./...         # HTTP :8080, gRPC :3000
+FHIR_JWT_SECRET="$(openssl rand -hex 32)" FHIR_HTTP_ADDR=127.0.0.1:8080 FHIR_GRPC_ADDR=127.0.0.1:3000 go run .
 ```
 
-При запуске создаются `fetalcare.db`, `bpm.parquet` и `uterus.parquet` с буфером последних ~1000 точек на канал.
-
-### Frontend
+**Frontend.** The [development server](frontend/tools/dev.ts) defaults to port 3000, which gRPC also uses. Set it explicitly and visit `http://localhost:5173`. The dashboard depends on backend data. The synthetic preview above runs independently.
 
 ```bash
 cd frontend
-bun install
-bun run dev          # режим разработки (порт 5173)
-# Сборка автономного бинарника
-bun run build:single
-./dist/frontend-single
+bun install --frozen-lockfile
+PORT=5173 BFF_DEV_PROXY_ORIGIN=http://localhost:8080 bun run dev
 ```
 
-Переменная `BFF_API_BASE_URL` определяет адрес backend для запросов и прокси в dev-режиме.
+For a standalone frontend binary, use `bun run build:single` from `frontend/` and run `./dist/frontend-single`. See [frontend instructions](frontend/README.md) for API configuration.
 
-### Module 1 (шлюз)
-
-```bash
-cd embed/module1
-cmake -S . -B build
-cmake --build build
-./build/module1 config.json
-```
-
-Конфиг `config.json` задаёт порт, скорость и адрес backend для шлюза.
-
-### Module 2 (эмулятор)
-
-```bash
-cd embed/module2
-cmake -S . -B build
-cmake --build build
-./build/module2 --type csv --file ../data --folder 1 --condition regular \
-  --pty /dev/ttyS0 --baud 1200 --freq 0 --repeat 1
-```
-
-Готовые сценарии запуска лежат в `embed/start_csv.sh` и `embed/start_wfdb.sh` — их можно адаптировать под собственные данные.
-
-### Module 4 (ML-сервис)
+**Analysis.** The [Docker image](ml-service/module4/Dockerfile) builds the streaming server only. For a separate `ctg_runner` build, review [CMake dependencies](ml-service/module4/CMakeLists.txt) and [module notes](ml-service/README.md), including C++20, Eigen, matio and the DSPFilters paths.
 
 ```bash
 cd ml-service/module4
-cmake -S . -B build
-cmake --build build -j
-./build/ctg_runner /path/to/record.mat 39 --debug
+cmake -S . -B build -DMODULE4_BUILD_SERVER=OFF -DMODULE4_BUILD_RUNNER=ON
+cmake --build build --target ctg_runner
 ```
 
-CLI подтягивает Eigen, Threads и matio, выводит клинический отчёт и (в режиме `--debug`) создаёт файлы с поминутной вариабельностью, схватками и децелерациями для проверки результатов.
+The runner expects a compatible MAT recording. The CSV files above are for the emulator. See [gateway and emulator setup](embed/README.md) for serial transport and the [WFDB launcher](embed/start_wfdb.sh) for a second input format.
 
-## Документация и материалы
+</details>
 
-- `docs/tech-doc.md` — архитектура, API и схема развёртывания.
-- `docs/user-guide.md` — сценарий работы медперсонала и чек-листы демо.
-- `docs/algo.md` + `research/` — описание алгоритмов CatBoost, PatternNet, ноутбуки с обучением и экспортом в ONNX.
-- `devops/README.md` — переменные окружения и параметры Compose.
-- Презентация: <https://disk.yandex.ru/d/Ji9GDGFhGr_Wrw>.
+## Project notes
 
-Видео и дополнительные материалы находятся в переносе на постоянное хранилище — ссылка появится после миграции.
+[User guide](docs/user-guide.md) · [Algorithms](docs/algo.md) · [Research notebooks](research/README.md)
 
-## Ссылки на исходники
-
-- Frontend панели врача — `frontend/src/features/monitoring/components/ClinicalDashboard.tsx`.
-- Шлюз оборудования — `embed/module1/src/main.cpp` и `embed/module1/config.json`.
-- Эмулятор прибора — `embed/module2/src/emulator.cpp`, `embed/README.md`, `embed/start_*.sh`.
-- Backend и подсистемы хранения — `backend/main.go`, `backend/internal/controller/controller.go`, `backend/internal/pkg/parquet/parquet.go`, `frontend/src/shared/api/bff.ts`.
-- ML-модуль — `ml-service/module4/ctg/src/runner.cpp`, `ml-service/module4/ctg/src/ctg_spam17_utils.cpp`, `ml-service/module4/example.py`, `ml-service/module4/CMakeLists.txt`.
-- DevOps и конфигурация ML-тома — `devops/docker-compose.yml`, `devops/env/ml-service.env`.
-- Документация и исследования — `docs/tech-doc.md`, `docs/user-guide.md`, `docs/algo.md`, `research/README.md`.
-
+The project notes are in Russian. They describe the hackathon prototype and experiments. They do not establish clinical validity.
